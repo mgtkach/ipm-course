@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 1 · Unit 4 — Knowledge check</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Georgia, serif; background: #fff; color: #333; padding: 24px 20px; }
+  .wrap { max-width: 680px; margin: 0 auto; }
+  .progress { display: flex; gap: 6px; margin-bottom: 28px; padding-top: 8px; }
+  .seg { flex: 1; height: 3px; border-radius: 2px; background: #e5e3db; transition: background .3s; }
+  .seg.done { background: #1D9E75; }
+  .seg.active { background: #7F77DD; }
+  .seg.wrong { background: #F09595; }
+  .screen { display: none; animation: fadeIn .3s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+  .eyebrow { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #aaa; margin-bottom: 10px; }
+  h2 { font-size: 22px; font-weight: 400; line-height: 1.35; margin-bottom: 16px; }
+  h2 em { color: #534AB7; }
+  .lead { font-size: 15px; line-height: 1.75; color: #666; margin-bottom: 16px; }
+  .highlight-box { border: 0.5px solid #9FE1CB; border-radius: 10px; background: #E1F5EE; padding: 14px 16px; margin: 18px 0; }
+  .highlight-box .box-label { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #0F6E56; margin-bottom: 6px; }
+  .highlight-box p { font-size: 13px; line-height: 1.65; color: #085041; }
+  .purple-box { border: 0.5px solid #AFA9EC; border-radius: 10px; background: #EEEDFE; padding: 14px 16px; margin: 18px 0; }
+  .purple-box .box-label { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #3C3489; margin-bottom: 6px; }
+  .purple-box p { font-size: 13px; line-height: 1.65; color: #3C3489; }
+  .scenario-box { border: 0.5px solid #FAC775; border-radius: 10px; background: #FAEEDA; padding: 14px 16px; margin: 0 0 18px; }
+  .scenario-box .box-label { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #633806; margin-bottom: 6px; }
+  .scenario-box p { font-size: 13px; line-height: 1.65; color: #633806; font-style: italic; }
+  .q-text { font-size: 15px; line-height: 1.6; font-weight: 400; color: #333; margin-bottom: 18px; }
+  .options { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+  .option { border: 0.5px solid #e5e3db; border-radius: 10px; padding: 12px 14px; font-size: 13px; line-height: 1.55; cursor: pointer; display: flex; gap: 10px; align-items: flex-start; transition: all .15s; }
+  .option:hover { background: #f5f4f0; }
+  .option.selected { background: #EEEDFE; border-color: #AFA9EC; color: #3C3489; }
+  .option.correct { background: #E1F5EE; border-color: #9FE1CB; color: #085041; cursor: default; }
+  .option.wrong { background: #FCEBEB; border-color: #F09595; color: #7A1F1F; cursor: default; }
+  .option.neutral { cursor: default; }
+  .opt-radio { width: 20px; height: 20px; border-radius: 50%; border: 0.5px solid #e5e3db; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; font-size: 10px; }
+  .opt-radio.sel { background: #534AB7; border-color: #534AB7; color: #fff; }
+  .opt-radio.ok { background: #1D9E75; border-color: #1D9E75; color: #fff; }
+  .opt-radio.bad { background: #F09595; border-color: #F09595; color: #fff; }
+  .feedback { border-radius: 10px; padding: 14px 16px; margin: 14px 0; }
+  .feedback.correct { border: 0.5px solid #9FE1CB; background: #E1F5EE; }
+  .feedback.wrong { border: 0.5px solid #F09595; background: #FCEBEB; }
+  .feedback .fb-label { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 6px; }
+  .feedback.correct .fb-label { color: #0F6E56; }
+  .feedback.wrong .fb-label { color: #A32D2D; }
+  .feedback p { font-size: 13px; line-height: 1.65; }
+  .feedback.correct p { color: #085041; }
+  .feedback.wrong p { color: #7A1F1F; }
+  .q-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .q-score { font-size: 11px; color: #bbb; }
+  .reflection-field { margin-bottom: 16px; }
+  .rf-label { font-size: 13px; font-weight: 500; color: #333; margin-bottom: 4px; }
+  .rf-hint { font-size: 12px; color: #bbb; margin-bottom: 6px; }
+  textarea { width: 100%; padding: 10px 12px; border-radius: 8px; border: 0.5px solid #e5e3db; font-size: 13px; line-height: 1.6; color: #333; font-family: Georgia, serif; resize: vertical; min-height: 72px; background: transparent; }
+  .score-display { border: 0.5px solid #9FE1CB; border-radius: 10px; background: #E1F5EE; padding: 16px 18px; margin: 20px 0; }
+  .score-num { font-size: 28px; font-weight: 400; color: #1D9E75; margin-bottom: 4px; }
+  .score-label { font-size: 13px; color: #085041; }
+  .complete-list { margin: 20px 0; }
+  .complete-item { display: flex; gap: 12px; padding: 8px 0; border-bottom: 0.5px solid #e5e3db; align-items: center; }
+  .complete-item:last-child { border-bottom: none; }
+  .complete-dot { width: 20px; height: 20px; border-radius: 50%; background: #E1F5EE; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 10px; color: #1D9E75; }
+  .complete-unit { font-size: 11px; color: #bbb; margin-right: 8px; }
+  .complete-title { font-size: 13px; color: #333; }
+  .nav { display: flex; justify-content: space-between; align-items: center; margin-top: 28px; padding-top: 16px; border-top: 0.5px solid #e5e3db; }
+  .nav-center { font-size: 12px; color: #999; }
+  button { font-size: 13px; padding: 8px 18px; border-radius: 8px; border: 0.5px solid #ccc; background: transparent; color: #333; cursor: pointer; font-family: Georgia, serif; }
+  .btn-primary { background: #534AB7; border-color: #534AB7; color: #fff; }
+  .btn-primary:hover { background: #3C3489; }
+  .btn-disabled { background: #e5e3db; border-color: #e5e3db; color: #bbb; cursor: default; }
+  a { text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="progress" id="progress"></div>
+
+  <!-- Intro -->
+  <div class="screen active" id="s-intro">
+    <div class="eyebrow">Module 1 · Knowledge check</div>
+    <h2>8 questions to close out Module 1</h2>
+    <p class="lead">You've covered the three foundational units: what MCC and the MCA are, how the compact lifecycle works, and how the delivery chain connects every role. This knowledge check confirms you're ready to move to Module 2.</p>
+    <p class="lead">The questions mix factual recall with scenario-based reasoning — the same kind of judgment you'll need in day-to-day compact delivery. Each question gives you immediate feedback.</p>
+    <div class="purple-box"><div class="box-label">How it works</div><p>8 questions · Immediate feedback after each answer · No time limit · You can retake the quiz from the results screen</p></div>
+    <div class="nav"><span></span><span></span><button class="btn-primary" onclick="startQuiz()">Begin knowledge check →</button></div>
+  </div>
+
+  <!-- Quiz -->
+  <div class="screen" id="s-quiz">
+    <div class="q-meta">
+      <div class="eyebrow" id="q-eyebrow" style="margin:0"></div>
+      <div class="q-score" id="q-score"></div>
+    </div>
+    <div id="scenario-box"></div>
+    <div class="q-text" id="q-text"></div>
+    <div class="options" id="q-options"></div>
+    <div id="q-feedback"></div>
+    <div class="nav">
+      <span class="nav-center" id="q-nav-left"></span>
+      <span></span>
+      <button id="q-btn" class="btn-primary" onclick="handleBtn()">Submit answer</button>
+    </div>
+  </div>
+
+  <!-- Reflection -->
+  <div class="screen" id="s-reflection">
+    <div class="eyebrow">Module 1 · Self-assessment</div>
+    <h2>Before you move on: three questions about your own role</h2>
+    <div class="purple-box" id="score-summary"></div>
+    <p class="lead">The knowledge check tests concepts. This short self-assessment connects those concepts to your specific role. There are no right or wrong answers — this is for your own reflection.</p>
+    <div class="reflection-field">
+      <div class="rf-label">1. What are your top three outputs in this compact?</div>
+      <div class="rf-hint">Not activities — outputs. Documents, decisions, certifications, data, approvals that others depend on.</div>
+      <textarea placeholder="Your notes here..."></textarea>
+    </div>
+    <div class="reflection-field">
+      <div class="rf-label">2. Who depends on those outputs downstream?</div>
+      <div class="rf-hint">Which division or individual receives your output and uses it as their input? What happens if it's late?</div>
+      <textarea placeholder="Your notes here..."></textarea>
+    </div>
+    <div class="reflection-field">
+      <div class="rf-label">3. Where in your current work is the most common friction point in the delivery chain?</div>
+      <div class="rf-hint">Is it something you receive, something you hand off, or something in the middle?</div>
+      <textarea placeholder="Your notes here..."></textarea>
+    </div>
+    <div class="highlight-box"><div class="box-label">Coming next: Module 2</div><p>Module 2 goes deeper into the MCA's structure, governance, and the accountability obligations every staff member carries — including what fiduciary responsibility means in practice for every role, not just Finance.</p></div>
+    <div class="nav">
+      <button onclick="retakeQuiz()">Retake quiz</button>
+      <span></span>
+      <button class="btn-primary" onclick="showComplete()">Complete Module 1 →</button>
+    </div>
+  </div>
+
+  <!-- Complete -->
+  <div class="screen" id="s-complete">
+    <div class="eyebrow">Module 1 complete</div>
+    <h2>You've completed <em>What is a compact and how does it work?</em></h2>
+    <div class="score-display">
+      <div class="score-num" id="final-score"></div>
+      <div class="score-label">Knowledge check score</div>
+    </div>
+    <div class="complete-list">
+      <div class="complete-item"><div class="complete-dot">✓</div><div><span class="complete-unit">Unit 1</span><span class="complete-title">What MCC is and why it works through MCAs</span></div></div>
+      <div class="complete-item"><div class="complete-dot">✓</div><div><span class="complete-unit">Unit 2</span><span class="complete-title">The compact lifecycle: from signing to closeout</span></div></div>
+      <div class="complete-item"><div class="complete-dot">✓</div><div><span class="complete-unit">Unit 3</span><span class="complete-title">The delivery chain: how outputs move through the MCA</span></div></div>
+      <div class="complete-item"><div class="complete-dot">✓</div><div><span class="complete-unit">Unit 4</span><span class="complete-title">Knowledge check and self-assessment</span></div></div>
+    </div>
+    <div class="purple-box"><div class="box-label">Next: Module 2</div><p>The MCA — structure, mandate, and accountability. Who governs the MCA, what each division is responsible for producing, and what fiduciary obligations every staff member carries regardless of role.</p></div>
+    <div class="nav"><span></span><span></span><button class="btn-primary">Begin Module 2 →</button></div>
+  </div>
+</div>
+
+<script>
+const questions = [
+  { scenario: null, question: "What is MCC's core mandate?", options: ["To provide humanitarian aid to countries affected by natural disasters","To unlock growth in partner countries by investing in the conditions that make economies work","To manage infrastructure construction projects on behalf of partner governments","To provide budget support to governments that meet governance benchmarks"], correct: 1, fb_correct: "Correct. MCC's mandate is to unlock growth — not to deliver aid or manage projects directly. That distinction shapes everything about how compacts are structured and why the MCA exists.", fb_wrong: "Not quite. MCC's mandate is to unlock growth in partner countries by investing in the conditions that make economies work. It is not a humanitarian agency, a construction manager, or a budget support mechanism." },
+  { scenario: null, question: "Which statement best describes the relationship between the MCA and MCC?", options: ["The MCA is a department within MCC that manages country programs","The MCA is a branch office of MCC, directed by MCC staff on a daily basis","The MCA is a partner entity — funded and overseen by MCC, but responsible for making delivery happen","The MCA reports to the partner government only; MCC has no oversight role once the compact is signed"], correct: 2, fb_correct: "Correct. The MCA is a partner, not a branch office. MCC oversees and funds; the MCA delivers. Waiting for MCC to solve operational problems is not a strategy.", fb_wrong: "Not quite. The MCA is a partner entity — established by the partner government, funded and overseen by MCC, but independently responsible for compact delivery." },
+  { scenario: "A Project Team manager tells a new staff member: \"Don't worry too much about the compact document itself — that's for Legal to worry about. Your job is just to get the construction done.\"", question: "Is this good advice?", options: ["Yes — division of labour is important and Legal is the right function to manage compact obligations","No — the compact is a legally binding agreement and every staff member's work either advances or fulfills the MCA's obligations under it","Yes — as long as the construction is completed on time, compact obligations are automatically met","No — but only senior staff need to understand the compact; junior staff can rely on their managers"], correct: 1, fb_correct: "Correct. The compact is not just Legal's concern. It is the legal framework within which every staff member's work sits. Non-performance has real consequences — including disbursement suspension and compact termination.", fb_wrong: "Not quite. The compact is a legally binding agreement that governs the work of every MCA staff member, regardless of role or seniority." },
+  { scenario: null, question: "A compact has a five-year duration from Entry into Force. Which of the following is true?", options: ["The five-year clock can be extended by mutual agreement if both MCC and the partner government agree","The five-year clock applies only to construction contracts — PIR projects can continue after the compact closes","The five-year clock is fixed and applies to the entire compact, including the MCA as an institution","The five-year clock starts from the date the first construction contract is awarded"], correct: 2, fb_correct: "Correct. The five-year clock is fixed, starts at Entry into Force, and applies to the entire compact — including the MCA itself. When the compact closes, the MCA closes. Undisbursed funds are returned.", fb_wrong: "Not quite. The five-year clock starts at Entry into Force, is legally fixed, and applies to everything — the MCA as an institution, all construction contracts, and all PIR projects." },
+  { scenario: "The Finance Officer is processing a payment certificate for a contractor. She notices that the certificate arrived three weeks after the contractual deadline for submission. She processes it anyway without flagging the delay.", question: "What is the most significant risk of this approach?", options: ["The contractor may submit a duplicate payment request","The delayed payment may give the contractor grounds for a financing charge claim, and the pattern of late payments can be cited in a formal dispute","MCC may require the Finance Officer to be replaced","The payment certificate may need to be reissued by the Engineer"], correct: 1, fb_correct: "Correct. Late payment is not just an administrative issue — under most contract forms, it gives the contractor an entitlement to financing charges and can contribute to a broader claim or dispute.", fb_wrong: "Not quite. The most significant risk is that late payment gives the contractor a contractual entitlement — financing charges, and potentially a basis for a broader claim. Processing without flagging means the MCA is absorbing risk silently." },
+  { scenario: null, question: "Which of the following best describes a PIR (Policy, Institutional, and Regulatory) project output?", options: ["A road or power line built to engineering specification","A taking-over certificate issued by the Engineer at substantial completion","A policy reform enacted, an institution strengthened, or a regulatory framework updated — as defined in the project logic","A disbursement request submitted to MCC after contractor payment"], correct: 2, fb_correct: "Correct. PIR outputs are defined in the project logic and are non-physical — they include policy reforms, institutional changes, and regulatory improvements. Verified through deliverable acceptance and milestone achievement.", fb_wrong: "Not quite. PIR outputs are non-physical — they include policy reforms, institutional strengthening, and regulatory changes, all defined in the project logic." },
+  { scenario: "A Procurement team member receives technical specifications from the Project Team but notices they are incomplete — key design parameters are missing. She is under pressure to issue the bidding documents on schedule and considers issuing them anyway, planning to add the missing information via an addendum later.", question: "What is the best course of action?", options: ["Issue the bidding documents on schedule — addenda are a normal part of procurement and this is standard practice","Escalate immediately to the Procurement Director and flag the incomplete specifications to the Project Team — issuing incomplete documents creates ambiguity that increases the risk of bid protests and contract disputes","Return the specifications to the Project Team without comment and wait for a complete version before taking any action","Issue the documents and notify MCC directly, bypassing the Procurement Director"], correct: 1, fb_correct: "Correct. Incomplete bidding documents create downstream risk — ambiguous scope leads to non-comparable bids, potential protests, and contract disputes during execution. Flag immediately and escalate to the Procurement Director.", fb_wrong: "Not quite. Issuing incomplete bidding documents creates real risk: non-comparable bids, potential protests, and ambiguity that contractors will exploit during execution. The right action is to flag and escalate immediately." },
+  { scenario: null, question: "In the delivery chain, a handoff is considered complete when:", options: ["The sending division has emailed or submitted the document","The receiving link has acknowledged receipt by email","The receiving link has what it needs to act — the right information, in the right format, in time to proceed","MCC has been copied on the transmission"], correct: 2, fb_correct: "Correct. A handoff is complete only when the receiving link can act on it — not when something has been sent or acknowledged. An incomplete handoff that forces the receiver to chase or wait has not been completed; it has been transferred.", fb_wrong: "Not quite. Sending, acknowledging, or copying MCC does not complete a handoff. A handoff is complete when the receiving link has what it needs — the right information, in the right format, at the right time." }
+];
+
+let cur = 0;
+let selected = null;
+let submitted = false;
+let answers = [];
+
+function buildProgress() {
+  const bar = document.getElementById('progress');
+  bar.innerHTML = '';
+  for (let i = 0; i < questions.length; i++) {
+    const seg = document.createElement('div');
+    const ans = answers[i];
+    seg.className = 'seg' + (ans !== undefined ? (ans ? ' done' : ' wrong') : i === cur ? ' active' : '');
+    bar.appendChild(seg);
+  }
+}
+
+function startQuiz() {
+  cur = 0; selected = null; submitted = false; answers = [];
+  document.getElementById('s-intro').classList.remove('active');
+  document.getElementById('s-quiz').classList.add('active');
+  renderQuestion();
+}
+
+function retakeQuiz() {
+  document.getElementById('s-reflection').classList.remove('active');
+  startQuiz();
+}
+
+function renderQuestion() {
+  const q = questions[cur];
+  selected = null; submitted = false;
+  document.getElementById('q-eyebrow').textContent = 'Question ' + (cur+1) + ' of ' + questions.length;
+  document.getElementById('q-score').textContent = answers.filter(Boolean).length + ' correct so far';
+  document.getElementById('scenario-box').innerHTML = q.scenario ? '<div class="scenario-box"><div class="box-label">Scenario</div><p>' + q.scenario + '</p></div>' : '';
+  document.getElementById('q-text').textContent = q.question;
+  document.getElementById('q-feedback').innerHTML = '';
+  const btn = document.getElementById('q-btn');
+  btn.textContent = 'Submit answer';
+  btn.className = 'btn-disabled';
+  btn.disabled = true;
+  buildOptions();
+  buildProgress();
+}
+
+function buildOptions() {
+  const q = questions[cur];
+  const container = document.getElementById('q-options');
+  container.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'option';
+    div.innerHTML = '<div class="opt-radio" id="radio-'+i+'"></div><span>' + opt + '</span>';
+    div.onclick = () => selectOption(i);
+    container.appendChild(div);
+  });
+}
+
+function selectOption(i) {
+  if (submitted) return;
+  selected = i;
+  document.querySelectorAll('.option').forEach((o, j) => {
+    o.classList.toggle('selected', j === i);
+    document.getElementById('radio-'+j).className = 'opt-radio' + (j===i ? ' sel' : '');
+  });
+  const btn = document.getElementById('q-btn');
+  btn.textContent = 'Submit answer';
+  btn.className = 'btn-primary';
+  btn.disabled = false;
+}
+
+function handleBtn() {
+  if (!submitted) {
+    if (selected === null) return;
+    submitAnswer();
+  } else {
+    nextQuestion();
+  }
+}
+
+function submitAnswer() {
+  submitted = true;
+  const q = questions[cur];
+  const isCorrect = selected === q.correct;
+  answers[cur] = isCorrect;
+  document.querySelectorAll('.option').forEach((o, j) => {
+    o.onclick = null;
+    if (j === q.correct) { o.className = 'option correct'; document.getElementById('radio-'+j).className = 'opt-radio ok'; o.innerHTML = '<div class="opt-radio ok">✓</div><span>' + q.options[j] + '</span>'; }
+    else if (j === selected && !isCorrect) { o.className = 'option wrong'; document.getElementById('radio-'+j).className = 'opt-radio bad'; o.innerHTML = '<div class="opt-radio bad">✗</div><span>' + q.options[j] + '</span>'; }
+    else { o.className = 'option neutral'; }
+  });
+  document.getElementById('q-feedback').innerHTML = '<div class="feedback ' + (isCorrect ? 'correct' : 'wrong') + '"><div class="fb-label">' + (isCorrect ? '✓ Correct' : '✗ Not quite') + '</div><p>' + (isCorrect ? q.fb_correct : q.fb_wrong) + '</p></div>';
+  const btn = document.getElementById('q-btn');
+  btn.textContent = cur < questions.length - 1 ? 'Next question →' : 'See my results →';
+  btn.className = 'btn-primary';
+  btn.disabled = false;
+  buildProgress();
+}
+
+function nextQuestion() {
+  if (cur < questions.length - 1) {
+    cur++;
+    renderQuestion();
+  } else {
+    showReflection();
+  }
+}
+
+function showReflection() {
+  const score = answers.filter(Boolean).length;
+  document.getElementById('s-quiz').classList.remove('active');
+  document.getElementById('s-reflection').classList.add('active');
+  let msg = '';
+  if (score === 8) msg = "Excellent — you've demonstrated strong understanding of all three Module 1 concepts.";
+  else if (score >= 6) msg = "Good result. Review the questions you missed before moving to Module 2.";
+  else if (score >= 4) msg = "A solid foundation — but we'd recommend revisiting the units where you missed questions before continuing.";
+  else msg = "We recommend revisiting Module 1 units before continuing to Module 2. The concepts here underpin everything that follows.";
+  document.getElementById('score-summary').innerHTML = '<div class="box-label">Knowledge check result</div><p style="font-weight:500;margin-bottom:4px">' + score + ' of ' + questions.length + ' correct</p><p>' + msg + '</p>';
+  buildProgress();
+}
+
+function showComplete() {
+  const score = answers.filter(Boolean).length;
+  document.getElementById('s-reflection').classList.remove('active');
+  document.getElementById('s-complete').classList.add('active');
+  document.getElementById('final-score').textContent = score + ' / ' + questions.length;
+  document.querySelectorAll('.seg').forEach(s => { s.className = 'seg done'; });
+}
+
+buildProgress();
+</script>
+<script>
+  function notifyHeight() {
+    var h = document.documentElement.scrollHeight;
+    window.parent.postMessage({ iframeHeight: h }, "*");
+  }
+  window.addEventListener("load", notifyHeight);
+  var observer = new MutationObserver(function() { setTimeout(notifyHeight, 50); });
+  observer.observe(document.body, { childList: true, subtree: true, attributes: true });
+</script>
+</body>
+</html>

@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 1 · Unit 3 — The delivery chain</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Georgia, serif; background: #fff; color: #333; padding: 24px 20px; }
+  .wrap { max-width: 680px; margin: 0 auto; }
+  .progress { display: flex; gap: 6px; margin-bottom: 28px; padding-top: 8px; }
+  .seg { flex: 1; height: 3px; border-radius: 2px; background: #e5e3db; transition: background .3s; }
+  .seg.done { background: #1D9E75; }
+  .seg.active { background: #7F77DD; }
+  .screen { display: none; animation: fadeIn .3s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+  .eyebrow { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #aaa; margin-bottom: 10px; }
+  h2 { font-size: 22px; font-weight: 400; line-height: 1.35; margin-bottom: 16px; }
+  h2 em { color: #534AB7; }
+  .lead { font-size: 15px; line-height: 1.75; color: #666; margin-bottom: 16px; }
+  .highlight-box { border: 0.5px solid #9FE1CB; border-radius: 10px; background: #E1F5EE; padding: 14px 16px; margin: 18px 0; }
+  .highlight-box .box-label { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #0F6E56; margin-bottom: 6px; }
+  .highlight-box p, .highlight-box div { font-size: 13px; line-height: 1.65; color: #085041; }
+  .warn-box { border: 0.5px solid #F09595; border-radius: 10px; background: #FCEBEB; padding: 14px 16px; margin: 18px 0; }
+  .warn-box .box-label { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #A32D2D; margin-bottom: 6px; }
+  .warn-box p { font-size: 13px; line-height: 1.65; color: #7A1F1F; }
+  .bullet-list { list-style: none; margin: 14px 0; }
+  .bullet-list li { display: flex; gap: 12px; padding: 9px 0; border-bottom: 0.5px solid #e5e3db; font-size: 13px; line-height: 1.6; color: #666; }
+  .bullet-list li:last-child { border-bottom: none; }
+  .bullet-dot { width: 20px; height: 20px; border-radius: 50%; background: #EEEDFE; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; font-size: 10px; color: #534AB7; }
+  .chain-flow { display: flex; align-items: center; overflow-x: auto; padding-bottom: 8px; margin: 24px 0; gap: 0; }
+  .chain-node { padding: 10px 14px; border-radius: 8px; border: 0.5px solid #e5e3db; font-size: 12px; text-align: center; white-space: nowrap; }
+  .chain-node.hl { background: #EEEDFE; border-color: #AFA9EC; color: #534AB7; font-weight: 500; }
+  .chain-node.end { background: #E1F5EE; border-color: #9FE1CB; color: #085041; font-weight: 500; }
+  .chain-arrow { font-size: 16px; color: #bbb; padding: 0 4px; flex-shrink: 0; }
+  .link-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 16px; }
+  .link-btn { padding: 6px 14px; border-radius: 20px; border: 0.5px solid #e5e3db; background: transparent; color: #666; font-size: 12px; cursor: pointer; font-family: Georgia, serif; transition: all .15s; }
+  .link-btn.active { font-weight: 500; }
+  .link-detail { border-radius: 10px; padding: 16px; margin-top: 4px; display: none; }
+  .link-detail.active { display: block; }
+  .link-detail-title { font-size: 14px; font-weight: 500; margin-bottom: 12px; }
+  .link-section { margin-bottom: 10px; }
+  .link-section-label { font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 4px; opacity: 0.8; }
+  .link-section-body { font-size: 13px; line-height: 1.6; color: #444; }
+  .link-risk { border-top: 0.5px solid; padding-top: 10px; margin-top: 4px; }
+  .link-risk-label { font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #A32D2D; margin-bottom: 4px; }
+  .link-risk-body { font-size: 13px; line-height: 1.6; color: #7A1F1F; }
+  .link-placeholder { border: 0.5px solid #e5e3db; border-radius: 10px; padding: 20px; text-align: center; color: #bbb; font-size: 13px; }
+  .link-hint { font-size: 11px; color: #bbb; text-align: center; margin-top: 8px; }
+  .handoff-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 20px 0; }
+  .handoff-card { border-radius: 10px; padding: 14px; }
+  .handoff-card.bad { border: 0.5px solid #F09595; background: #FCEBEB; }
+  .handoff-card.good { border: 0.5px solid #9FE1CB; background: #E1F5EE; }
+  .handoff-title { font-size: 12px; font-weight: 500; margin-bottom: 10px; }
+  .handoff-card.bad .handoff-title { color: #A32D2D; }
+  .handoff-card.good .handoff-title { color: #085041; }
+  .handoff-item { display: flex; gap: 8px; margin-bottom: 8px; font-size: 12px; line-height: 1.5; }
+  .handoff-card.bad .handoff-item { color: #7A1F1F; }
+  .handoff-card.good .handoff-item { color: #085041; }
+  .q-card { border: 0.5px solid #e5e3db; border-radius: 10px; padding: 14px; margin-bottom: 10px; }
+  .q-card-title { font-size: 13px; font-weight: 500; color: #534AB7; margin-bottom: 6px; }
+  .q-card-body { font-size: 13px; line-height: 1.65; color: #666; }
+  .cascade { border: 0.5px solid #e5e3db; border-radius: 10px; padding: 16px; margin: 20px 0; }
+  .cascade-title { font-size: 13px; font-weight: 500; margin-bottom: 12px; color: #333; }
+  .cascade-row { display: flex; gap: 12px; padding: 8px 0; border-bottom: 0.5px solid #e5e3db; }
+  .cascade-row:last-child { border-bottom: none; }
+  .cascade-step { font-size: 11px; color: #bbb; flex-shrink: 0; width: 80px; padding-top: 2px; }
+  .cascade-event { flex: 1; font-size: 12px; line-height: 1.55; color: #666; }
+  .cascade-event.consequence { color: #A32D2D; }
+  .cascade-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+  .cascade-dot.delay { background: #FAC775; }
+  .cascade-dot.consequence { background: #F09595; }
+  .purple-box { border: 0.5px solid #AFA9EC; border-radius: 10px; background: #EEEDFE; padding: 14px 16px; margin: 18px 0; }
+  .purple-box .box-label { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #3C3489; margin-bottom: 8px; }
+  .purple-box p { font-size: 13px; line-height: 1.65; color: #3C3489; }
+  .purple-list { list-style: none; padding: 0; margin: 10px 0 0; }
+  .purple-list li { display: flex; gap: 8px; margin-bottom: 8px; font-size: 12px; color: #534AB7; }
+  .nav { display: flex; justify-content: space-between; align-items: center; margin-top: 28px; padding-top: 16px; border-top: 0.5px solid #e5e3db; }
+  .nav-center { font-size: 12px; color: #999; }
+  button { font-size: 13px; padding: 8px 18px; border-radius: 8px; border: 0.5px solid #ccc; background: transparent; color: #333; cursor: pointer; font-family: Georgia, serif; }
+  .btn-primary { background: #534AB7; border-color: #534AB7; color: #fff; }
+  .btn-primary:hover { background: #3C3489; }
+  a { text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="progress" id="progress"></div>
+
+  <!-- Screen 1 -->
+  <div class="screen active" id="s1">
+    <div class="eyebrow">Module 1 · Unit 3 of 3</div>
+    <h2>The delivery chain: <em>how outputs move through the MCA</em></h2>
+    <p class="lead">Every output the MCA produces — a certified payment, a cleared contract, an environmental report, a results data point — passes through more than one pair of hands before it reaches its destination. That sequence of handoffs is the delivery chain.</p>
+    <p class="lead">When every link in the chain performs well, compact delivery flows. When one link drops the baton — a document sits, an approval is delayed, a handoff is unclear — the effect ripples forward to every link downstream.</p>
+    <p class="lead">This unit takes about <strong>12 minutes</strong>.</p>
+    <div class="highlight-box"><div class="box-label">What you'll be able to do after this unit</div><p>Describe the delivery chain concept, identify your position within it, name what you receive from others and what you hand off, and explain what breaks downstream when any link underperforms.</p></div>
+    <div class="nav"><span></span><span class="nav-center">Screen 1 of 7</span><button class="btn-primary" onclick="go(2)">Begin →</button></div>
+  </div>
+
+  <!-- Screen 2 -->
+  <div class="screen" id="s2">
+    <div class="eyebrow">The core concept</div>
+    <h2>No one delivers alone</h2>
+    <p class="lead">It is natural to think of your job as a set of tasks you complete within your own division. But in a compact, no division produces a final output entirely on its own. Every output is the product of a chain — a sequence of contributions, reviews, approvals, and handoffs across the MCA.</p>
+    <div class="chain-flow">
+      <div class="chain-node">Input</div><div class="chain-arrow">→</div>
+      <div class="chain-node hl">Your work</div><div class="chain-arrow">→</div>
+      <div class="chain-node">Handoff</div><div class="chain-arrow">→</div>
+      <div class="chain-node">Next link</div><div class="chain-arrow">→</div>
+      <div class="chain-node end">Output</div>
+    </div>
+    <p class="lead">A procurement officer cannot issue a bidding document without technical specifications from the projects team. A finance officer cannot process a payment without a certified payment certificate from the Engineer. An M&amp;E officer cannot report results without output data from the field.</p>
+    <div class="warn-box"><div class="box-label">What this means for accountability</div><p>When something is late or missing, the question is not only "who failed?" It is "where in the chain did it stop, and what does everyone downstream need to do now?" Understanding the chain turns reactive firefighting into proactive coordination.</p></div>
+    <div class="nav"><button onclick="go(1)">← Back</button><span class="nav-center">Screen 2 of 7</span><button class="btn-primary" onclick="go(3)">Continue →</button></div>
+  </div>
+
+  <!-- Screen 3 -->
+  <div class="screen" id="s3">
+    <div class="eyebrow">The chain in practice</div>
+    <h2>Explore each link in the delivery chain</h2>
+    <p class="lead">Each division in the MCA occupies one or more links in the delivery chain. Select a division below to see what it receives, what it produces, who depends on it, and what breaks when it underperforms.</p>
+    <div class="link-tabs" id="link-tabs"></div>
+    <div id="link-display">
+      <div class="link-placeholder">Select a division above to explore its place in the chain</div>
+    </div>
+    <div class="link-hint">Select each division to explore</div>
+    <div class="nav"><button onclick="go(2)">← Back</button><span class="nav-center">Screen 3 of 7</span><button class="btn-primary" onclick="go(4)">Continue →</button></div>
+  </div>
+
+  <!-- Screen 4 -->
+  <div class="screen" id="s4">
+    <div class="eyebrow">The handoff</div>
+    <h2>A handoff is not the same as sending an email</h2>
+    <p class="lead">In compact delivery, a handoff is complete only when the receiving link has what it needs to act — not when the sending link has technically passed something along.</p>
+    <div class="handoff-grid">
+      <div class="handoff-card bad">
+        <div class="handoff-title">An incomplete handoff</div>
+        <div class="handoff-item"><span>✗</span><span>Document sent without the supporting annexes</span></div>
+        <div class="handoff-item"><span>✗</span><span>Approval requested but context not provided</span></div>
+        <div class="handoff-item"><span>✗</span><span>Data submitted in the wrong format</span></div>
+        <div class="handoff-item"><span>✗</span><span>Deliverable passed along before it's ready for the next step</span></div>
+      </div>
+      <div class="handoff-card good">
+        <div class="handoff-title">A complete handoff</div>
+        <div class="handoff-item"><span>✓</span><span>Document sent with all supporting materials</span></div>
+        <div class="handoff-item"><span>✓</span><span>Approval requested with a clear decision memo</span></div>
+        <div class="handoff-item"><span>✓</span><span>Data in the agreed format with source notes</span></div>
+        <div class="handoff-item"><span>✓</span><span>Deliverable reviewed and confirmed ready for the next step</span></div>
+      </div>
+    </div>
+    <p class="lead">An incomplete handoff forces the receiving link to chase, clarify, or wait. Across a compact's hundreds of handoffs, the cumulative effect of incomplete transfers is one of the leading causes of schedule delay.</p>
+    <div class="nav"><button onclick="go(3)">← Back</button><span class="nav-center">Screen 4 of 7</span><button class="btn-primary" onclick="go(5)">Continue →</button></div>
+  </div>
+
+  <!-- Screen 5 -->
+  <div class="screen" id="s5">
+    <div class="eyebrow">Your link in the chain</div>
+    <h2>Locating yourself in the delivery chain</h2>
+    <p class="lead">Every staff member — regardless of division, seniority, or project type — occupies at least one link in the delivery chain. Use the questions below to think through your own position.</p>
+    <div class="q-card"><div class="q-card-title">What do you receive?</div><div class="q-card-body">What documents, data, decisions, or approvals must arrive from someone else before you can do your work? Who provides them? How often does this work as it should — and when it doesn't, what happens?</div></div>
+    <div class="q-card"><div class="q-card-title">What do you produce?</div><div class="q-card-body">What are the outputs of your role — not your activities, but your outputs? Documents, certified payments, cleared contracts, reports, approvals, data? Who is waiting for them?</div></div>
+    <div class="q-card"><div class="q-card-title">Who depends on you?</div><div class="q-card-body">Which division or individual receives your output and uses it as their input? What happens to their work if yours arrives late, incomplete, or incorrectly?</div></div>
+    <div class="q-card"><div class="q-card-title">Where are the friction points?</div><div class="q-card-body">Where in your current work do handoffs regularly get stuck? Is it something you receive, something you pass along, or something in between?</div></div>
+    <div class="nav"><button onclick="go(4)">← Back</button><span class="nav-center">Screen 5 of 7</span><button class="btn-primary" onclick="go(6)">Continue →</button></div>
+  </div>
+
+  <!-- Screen 6 -->
+  <div class="screen" id="s6">
+    <div class="eyebrow">The chain and the clock</div>
+    <h2>Every delay in the chain costs time you cannot recover</h2>
+    <p class="lead">The delivery chain operates inside the five-year compact clock. A delay at one link doesn't just inconvenience the next link — it consumes time from a fixed budget that cannot be replenished.</p>
+    <div class="cascade">
+      <div class="cascade-title">A single chain delay — how it multiplies</div>
+      <div class="cascade-row"><div class="cascade-step">Weeks 1–3</div><div class="cascade-event">Project Team technical specifications to the PA are three weeks late — the PA cannot issue bidding documents</div><div class="cascade-dot delay"></div></div>
+      <div class="cascade-row"><div class="cascade-step">Weeks 4–7</div><div class="cascade-event">Bidding period unchanged — contract award pushed by three weeks</div><div class="cascade-dot delay"></div></div>
+      <div class="cascade-row"><div class="cascade-step">Weeks 8–11</div><div class="cascade-event">MCC no-objection review period unchanged — award notification pushed by three weeks</div><div class="cascade-dot delay"></div></div>
+      <div class="cascade-row"><div class="cascade-step">Weeks 12–15</div><div class="cascade-event">Contractor mobilization period unchanged — construction start pushed by three weeks</div><div class="cascade-dot delay"></div></div>
+      <div class="cascade-row"><div class="cascade-step">Weeks 16–19</div><div class="cascade-event">Initial site works delayed — first payment certificate pushed by three more weeks due to schedule compression</div><div class="cascade-dot delay"></div></div>
+      <div class="cascade-row"><div class="cascade-step">Compact end</div><div class="cascade-event consequence">Two months less construction time — scope reduction or completion deadline breach is now likely</div><div class="cascade-dot consequence"></div></div>
+    </div>
+    <p class="lead">Three weeks at one link in the chain, compounded across five downstream steps, becomes two months of lost construction time by the end. At compact closeout, two months is rarely recoverable.</p>
+    <div class="warn-box"><div class="box-label">The compounding effect</div><p>Each link in the chain has its own potential for delay. When multiple links each absorb a small delay, the cumulative effect at the end of the chain can be months. No single delay looks catastrophic at the time. The sum of them often is.</p></div>
+    <div class="nav"><button onclick="go(5)">← Back</button><span class="nav-center">Screen 6 of 7</span><button class="btn-primary" onclick="go(7)">Continue →</button></div>
+  </div>
+
+  <!-- Screen 7 -->
+  <div class="screen" id="s7">
+    <div class="eyebrow">Unit 3 summary</div>
+    <h2>What you've covered in this unit</h2>
+    <ul class="bullet-list">
+      <li><div class="bullet-dot">✓</div><span>The delivery chain is the sequence of handoffs through which compact outputs are produced — no division delivers alone</span></li>
+      <li><div class="bullet-dot">✓</div><span>Every link receives from upstream and hands off downstream; the quality and timeliness of both determine compact pace</span></li>
+      <li><div class="bullet-dot">✓</div><span>A handoff is complete only when the receiving link has what it needs to act — not merely when something has been sent</span></li>
+      <li><div class="bullet-dot">✓</div><span>Every division occupies one or more links in the chain — including Finance, M&amp;E, Legal, and Environmental &amp; Social Performance, not only Procurement and Project Teams</span></li>
+      <li><div class="bullet-dot">✓</div><span>Delays in the chain compound over time; three weeks lost early in the compact can become two months by closeout</span></li>
+      <li><div class="bullet-dot">✓</div><span>Understanding the chain turns reactive firefighting into proactive coordination</span></li>
+    </ul>
+    <div class="highlight-box"><div class="box-label">Module 1 complete — what comes next</div><p>You've now covered the three foundational concepts. Module 2 goes deeper into the MCA's structure, governance, and the accountability obligations every staff member carries.</p></div>
+    <div class="purple-box">
+      <div class="box-label">Before you move on: module 1 self-assessment</div>
+      <p>Take a moment to answer three questions for yourself — you'll return to these in the Module 1 knowledge check:</p>
+      <ul class="purple-list">
+        <li><span style="font-weight:500;flex-shrink:0">1.</span><span>What are my top three outputs in this compact?</span></li>
+        <li><span style="font-weight:500;flex-shrink:0">2.</span><span>Who depends on those outputs downstream?</span></li>
+        <li><span style="font-weight:500;flex-shrink:0">3.</span><span>Where in my current work is the most common friction point in the delivery chain?</span></li>
+      </ul>
+    </div>
+    <div class="nav"><button onclick="go(6)">← Back</button><span class="nav-center">Screen 7 of 7</span><a href="module1_unit4.html"><button class="btn-primary">Knowledge check →</button></a></div>
+  </div>
+</div>
+
+<script>
+const total = 7;
+let cur = 1;
+let activeLink = null;
+
+const chainLinks = [
+  { role:"Procurement", color:"#534AB7", bg:"#EEEDFE", border:"#AFA9EC", action:"The Procurement Director oversees the procurement program and ensures compliance with MCC policy. The Procurement Agent (PA) — an independent third-party firm — carries out the operational procurement work: issuing bidding documents, managing the competitive process, and supporting evaluation committees.", receives:"Technical specifications and scope from Project Teams; procurement plan approvals from MCC", hands_to:"Evaluated bids and draft contracts to Legal for clearance and to Finance for review; award recommendations to MCC for no-objection", breaks_if:"Technical input from Project Teams arrives late or incomplete — the PA cannot issue bidding documents and the entire procurement schedule slips, giving contractors grounds for extension claims before work even begins. Delays in MCA review of PA work products compound the problem." },
+  { role:"Legal", color:"#0C447C", bg:"#E6F1FB", border:"#82BCE8", action:"Reviews and clears contracts, approvals, and legal instruments. Interprets the Compact Agreement and its implementing documents — including the Program Implementation Agreement — to guide MCA decision-making. Manages board governance, including preparation of board meeting materials, resolutions, and related corporate documents.", receives:"Draft contracts and agreements from Procurement; decisions and instruments requiring legal clearance from all divisions; board agenda items from senior management", hands_to:"Cleared legal instruments to senior management and MCC for no-objection; board resolutions and governance records to MCA leadership; compact interpretations to relevant divisions", breaks_if:"Legal reviews sit in queue, compact interpretation is sought too late, or board documentation is not managed rigorously — no-objection timelines compress, governance lapses create institutional risk, and decisions made without legal clearance can be challenged or reversed" },
+  { role:"Project Teams", color:"#085041", bg:"#E1F5EE", border:"#9FE1CB", action:"Administers contracts and manages delivery of outputs across both FIDIC construction contracts and PIR service contracts. Each project team is responsible for the full delivery lifecycle of its assigned projects — from technical input at procurement through to output verification and closeout.", receives:"Awarded contracts from Procurement; MCC no-objection approvals and instructions; Environmental &amp; Social Performance clearances", hands_to:"Payment certificates to Finance; progress and output data to M&amp;E; Environmental &amp; Social Performance triggers and site activity schedules; technical input to Procurement for bidding documents", breaks_if:"Payment certificates are delayed, contract instructions are given informally outside the contract, or technical input to Procurement is late — contractors accrue entitlements, disputes escalate, and procurement schedules slip across the entire compact" },
+  { role:"Environmental &amp; Social Performance", color:"#27500A", bg:"#EAF3DE", border:"#C0DD97", action:"Conducts Environmental &amp; Social Performance assessments and issues clearances required before project activities can proceed. Monitors compliance with environmental and social performance standards throughout implementation. Manages community obligations, grievance mechanisms, and gender integration across all project types.", receives:"Construction schedules and PIR activity plans from Project Teams; procurement packages requiring review", hands_to:"Assessments and clearances to Project Teams and MCC; monitoring reports to MCC; grievance records to management", breaks_if:"Assessments are not completed before procurement or construction begins, or monitoring falls behind site activity — non-compliance can trigger a disbursement hold, compact suspension, or community grievances that halt works" },
+  { role:"Finance", color:"#633806", bg:"#FAEEDA", border:"#FAC775", action:"Processes payments, manages disbursements, and maintains financial records. Ensures all payments are supported by the correct documentation and processed within contractual timeframes. Manages the MCA's financial reporting obligations to MCC and auditors.", receives:"Payment certificates from Project Teams; procurement approvals from Procurement; disbursement conditions from MCC", hands_to:"Disbursement requests to MCC; financial reports to management and auditors; payment confirmations to Project Teams", breaks_if:"Payment processing is slow or documentation is incomplete — contractors face cash flow problems, financing charge claims arise, and MCC may place disbursement conditions that affect the entire compact" },
+  { role:"M&amp;E", color:"#712B13", bg:"#FAECE7", border:"#F09595", action:"Tracks results against the project logic and reports to MCC on compact performance. Verifies that outputs — physical and non-physical — have been achieved in accordance with the results framework. Provides the evidence base for compact evaluations.", receives:"Output data from Project Teams and Environmental &amp; Social Performance; beneficiary data from field surveys; financial data from Finance", hands_to:"Results reports to MCC; evidence base to management for decision-making and course correction", breaks_if:"Data collection is deferred, output definitions are misunderstood, or Project Teams do not flag output completion — MCC cannot verify compact results, the theory of change cannot be demonstrated, and disbursement conditions tied to results may not be met" }
+];
+
+function buildLinkTabs() {
+  const tabs = document.getElementById('link-tabs');
+  chainLinks.forEach((cl, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'link-btn';
+    btn.innerHTML = cl.role;
+    btn.onclick = () => selectLink(i);
+    tabs.appendChild(btn);
+  });
+}
+
+function selectLink(i) {
+  activeLink = i;
+  const cl = chainLinks[i];
+  document.querySelectorAll('.link-btn').forEach((b, j) => {
+    b.classList.toggle('active', j === i);
+    b.style.borderColor = j === i ? cl.border : '#e5e3db';
+    b.style.background = j === i ? cl.bg : 'transparent';
+    b.style.color = j === i ? cl.color : '#666';
+  });
+  document.getElementById('link-display').innerHTML =
+    '<div class="link-detail active" style="border:0.5px solid ' + cl.border + ';background:' + cl.bg + '">' +
+    '<div class="link-detail-title" style="color:' + cl.color + '">' + cl.role + '</div>' +
+    '<div class="link-section"><div class="link-section-label" style="color:' + cl.color + '">What this division does</div><div class="link-section-body">' + cl.action + '</div></div>' +
+    '<div class="link-section"><div class="link-section-label" style="color:' + cl.color + '">What it receives (upstream)</div><div class="link-section-body">' + cl.receives + '</div></div>' +
+    '<div class="link-section"><div class="link-section-label" style="color:' + cl.color + '">What it hands off (downstream)</div><div class="link-section-body">' + cl.hands_to + '</div></div>' +
+    '<div class="link-risk" style="border-color:' + cl.border + '"><div class="link-risk-label">What breaks if this link underperforms</div><div class="link-risk-body">' + cl.breaks_if + '</div></div>' +
+    '</div>';
+}
+
+function buildProgress() {
+  const bar = document.getElementById('progress');
+  bar.innerHTML = '';
+  for (let i = 1; i <= total; i++) {
+    const seg = document.createElement('div');
+    seg.className = 'seg' + (i < cur ? ' done' : i === cur ? ' active' : '');
+    bar.appendChild(seg);
+  }
+}
+
+function go(n) {
+  if (n < 1 || n > total) return;
+  document.getElementById('s' + cur).classList.remove('active');
+  cur = n;
+  document.getElementById('s' + cur).classList.add('active');
+  buildProgress();
+  window.scrollTo(0,0);
+}
+
+buildLinkTabs();
+buildProgress();
+</script>
+<script>
+  function notifyHeight() {
+    var h = document.documentElement.scrollHeight;
+    window.parent.postMessage({ iframeHeight: h }, "*");
+  }
+  window.addEventListener("load", notifyHeight);
+  var observer = new MutationObserver(function() { setTimeout(notifyHeight, 50); });
+  observer.observe(document.body, { childList: true, subtree: true, attributes: true });
+</script>
+</body>
+</html>

@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 1 · Unit 2 — The compact lifecycle</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Georgia, serif; background: #fff; color: #333; padding: 24px 20px; }
+  .wrap { max-width: 680px; margin: 0 auto; }
+  .progress { display: flex; gap: 6px; margin-bottom: 28px; padding-top: 8px; }
+  .seg { flex: 1; height: 3px; border-radius: 2px; background: #e5e3db; transition: background .3s; }
+  .seg.done { background: #1D9E75; }
+  .seg.active { background: #7F77DD; }
+  .screen { display: none; animation: fadeIn .3s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+  .eyebrow { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #aaa; margin-bottom: 10px; }
+  h2 { font-size: 22px; font-weight: 400; line-height: 1.35; margin-bottom: 16px; }
+  h2 em { color: #534AB7; }
+  .lead { font-size: 15px; line-height: 1.75; color: #666; margin-bottom: 16px; }
+  .highlight-box { border: 0.5px solid #9FE1CB; border-radius: 10px; background: #E1F5EE; padding: 14px 16px; margin: 18px 0; }
+  .highlight-box .box-label { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #0F6E56; margin-bottom: 6px; }
+  .highlight-box p { font-size: 13px; line-height: 1.65; color: #085041; }
+  .warn-box { border: 0.5px solid #F09595; border-radius: 10px; background: #FCEBEB; padding: 14px 16px; margin: 18px 0; }
+  .warn-box .box-label { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #A32D2D; margin-bottom: 6px; }
+  .warn-box p { font-size: 13px; line-height: 1.65; color: #7A1F1F; }
+  .bullet-list { list-style: none; margin: 14px 0; }
+  .bullet-list li { display: flex; gap: 12px; padding: 9px 0; border-bottom: 0.5px solid #e5e3db; font-size: 13px; line-height: 1.6; color: #666; }
+  .bullet-list li:last-child { border-bottom: none; }
+  .bullet-dot { width: 20px; height: 20px; border-radius: 50%; background: #EEEDFE; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; font-size: 10px; color: #534AB7; }
+  .warn-dot { background: #FCEBEB; color: #A32D2D; }
+  .clock-wrap { display: flex; align-items: center; gap: 20px; margin: 20px 0; padding: 16px; border: 0.5px solid #e5e3db; border-radius: 10px; }
+  .clock-text h3 { font-size: 15px; font-weight: 500; margin-bottom: 6px; }
+  .clock-text p { font-size: 13px; line-height: 1.6; color: #666; }
+  .phase-tabs { display: flex; gap: 0; margin: 20px 0 0; }
+  .phase-tab { flex: 1; cursor: pointer; text-align: center; }
+  .phase-bar { height: 6px; background: #e5e3db; transition: background .2s; }
+  .phase-tab:first-child .phase-bar { border-radius: 4px 0 0 4px; }
+  .phase-tab:last-child .phase-bar { border-radius: 0 4px 4px 0; }
+  .phase-tab.active .phase-bar { background: #7F77DD; }
+  .phase-dot { width: 10px; height: 10px; border-radius: 50%; background: #e5e3db; margin: 0 auto; margin-top: -2px; border: 2px solid #fff; transition: background .2s; }
+  .phase-tab.active .phase-dot { background: #7F77DD; }
+  .phase-label { font-size: 10px; margin-top: 6px; color: #aaa; line-height: 1.3; transition: color .2s; }
+  .phase-tab.active .phase-label { color: #534AB7; font-weight: 600; }
+  .phase-year { font-size: 10px; color: #bbb; margin-top: 2px; }
+  .phase-detail { border: 0.5px solid #e5e3db; border-radius: 10px; padding: 16px; margin-top: 16px; min-height: 120px; }
+  .phase-detail-title { font-size: 14px; font-weight: 500; margin-bottom: 8px; }
+  .phase-detail-body { font-size: 13px; line-height: 1.65; color: #666; margin-bottom: 8px; }
+  .phase-detail ul { padding-left: 18px; margin: 8px 0; }
+  .phase-detail li { font-size: 12px; color: #666; margin-bottom: 4px; line-height: 1.5; }
+  .phase-risk { font-size: 12px; color: #A32D2D; margin-top: 10px; padding-top: 10px; border-top: 0.5px solid #F09595; }
+  .phase-hint { font-size: 11px; color: #bbb; text-align: center; margin-top: 8px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 20px 0; }
+  .card { border: 0.5px solid #e5e3db; border-radius: 10px; padding: 14px; }
+  .card-icon { font-size: 20px; margin-bottom: 6px; }
+  .card-title { font-size: 13px; font-weight: 500; margin-bottom: 4px; }
+  .card-body { font-size: 12px; line-height: 1.55; color: #666; }
+  .risk-list { list-style: none; margin: 16px 0; }
+  .risk-list li { display: flex; gap: 12px; padding: 10px 0; border-bottom: 0.5px solid #e5e3db; font-size: 13px; line-height: 1.6; color: #666; }
+  .risk-list li:last-child { border-bottom: none; }
+  .nav { display: flex; justify-content: space-between; align-items: center; margin-top: 28px; padding-top: 16px; border-top: 0.5px solid #e5e3db; }
+  .nav-center { font-size: 12px; color: #999; }
+  button { font-size: 13px; padding: 8px 18px; border-radius: 8px; border: 0.5px solid #ccc; background: transparent; color: #333; cursor: pointer; font-family: Georgia, serif; }
+  .btn-primary { background: #534AB7; border-color: #534AB7; color: #fff; }
+  .btn-primary:hover { background: #3C3489; }
+  a { text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="progress" id="progress"></div>
+
+  <!-- Screen 1 -->
+  <div class="screen active" id="s1">
+    <div class="eyebrow">Module 1 · Unit 2 of 3</div>
+    <h2>The compact lifecycle: <em>from signing to closeout</em></h2>
+    <p class="lead">A compact is not an open-ended program. It has a beginning, a middle, and a hard end. Understanding the shape of the five-year journey — what happens in each phase, what the pressure points are, and what "delivery" actually means — is essential context for every role at the MCA.</p>
+    <p class="lead">This unit walks through the full compact lifecycle and explains why the clock matters as much as the work. It takes about <strong>12 minutes</strong>.</p>
+    <div class="highlight-box"><div class="box-label">What you'll be able to do after this unit</div><p>Describe the five phases of a compact, explain what changes in each phase, and articulate what "delivery" means beyond physical construction — including disbursements, compliance, and benefit realization.</p></div>
+    <div class="nav"><span></span><span class="nav-center">Screen 1 of 7</span><button class="btn-primary" onclick="go(2)">Begin →</button></div>
+  </div>
+
+  <!-- Screen 2 -->
+  <div class="screen" id="s2">
+    <div class="eyebrow">The five-year clock</div>
+    <h2>Time is the one resource you cannot recover</h2>
+    <p class="lead">Most organizations can request an extension when things run late. The MCA cannot. The compact has a legally fixed end date — typically five years from Entry into Force. When that date arrives, the compact closes. Undisbursed funds are returned. Incomplete works become a permanent record.</p>
+    <div class="clock-wrap">
+      <svg width="80" height="80" viewBox="0 0 80 80" style="flex-shrink:0">
+        <circle cx="40" cy="40" r="36" fill="none" stroke="#EEEDFE" stroke-width="6"/>
+        <circle cx="40" cy="40" r="36" fill="none" stroke="#7F77DD" stroke-width="6" stroke-dasharray="226" stroke-dashoffset="56" stroke-linecap="round" transform="rotate(-90 40 40)"/>
+        <text x="40" y="45" text-anchor="middle" font-size="15" fill="#534AB7" font-family="Georgia,serif">5 yrs</text>
+      </svg>
+      <div class="clock-text">
+        <h3>Every day counts from Entry into Force</h3>
+        <p>The clock starts on Entry into Force (EIF) — the date the compact becomes legally effective. From that moment, every procurement delay, every stalled approval, every missed handoff is time that cannot be recovered.</p>
+      </div>
+    </div>
+    <div class="warn-box"><div class="box-label">Why this matters to every staff member</div><p>It is common for staff in support roles — finance, communications, administration — to feel insulated from the schedule. They are not. Every function either enables timely delivery or creates friction that slows it. The clock runs for everyone.</p></div>
+    <div class="nav"><button onclick="go(1)">← Back</button><span class="nav-center">Screen 2 of 7</span><button class="btn-primary" onclick="go(3)">Continue →</button></div>
+  </div>
+
+  <!-- Screen 3 -->
+  <div class="screen" id="s3">
+    <div class="eyebrow">The five phases</div>
+    <h2>What happens across the compact lifecycle</h2>
+    <p class="lead">A compact moves through five distinct phases. Each has different priorities, different risks, and different demands on MCA staff. Select each phase below to explore what it involves.</p>
+    <div class="phase-tabs" id="phase-tabs">
+      <div class="phase-tab active" onclick="setPhase(0)"><div class="phase-bar"></div><div class="phase-dot"></div><div class="phase-label">Start-up</div><div class="phase-year">Yr 1</div></div>
+      <div class="phase-tab" onclick="setPhase(1)"><div class="phase-bar"></div><div class="phase-dot"></div><div class="phase-label">Procurement</div><div class="phase-year">Yr 1–2</div></div>
+      <div class="phase-tab" onclick="setPhase(2)"><div class="phase-bar"></div><div class="phase-dot"></div><div class="phase-label">Implementation</div><div class="phase-year">Yr 2–4</div></div>
+      <div class="phase-tab" onclick="setPhase(3)"><div class="phase-bar"></div><div class="phase-dot"></div><div class="phase-label">Completion</div><div class="phase-year">Yr 4–5</div></div>
+      <div class="phase-tab" onclick="setPhase(4)"><div class="phase-bar"></div><div class="phase-dot"></div><div class="phase-label">Closeout</div><div class="phase-year">Yr 5</div></div>
+    </div>
+    <div class="phase-detail" id="phase-detail"></div>
+    <div class="phase-hint">Tap each phase to explore</div>
+    <div class="nav"><button onclick="go(2)">← Back</button><span class="nav-center">Screen 3 of 7</span><button class="btn-primary" onclick="go(4)">Continue →</button></div>
+  </div>
+
+  <!-- Screen 4 -->
+  <div class="screen" id="s4">
+    <div class="eyebrow">Defining delivery</div>
+    <h2>What does "delivery" actually mean?</h2>
+    <p class="lead">Delivery is not only construction. A compact may include both infrastructure projects governed by FIDIC contracts and Policy, Institutional, and Regulatory (PIR) projects — each producing very different types of outputs, all of which require active management and count toward compact success.</p>
+    <p class="lead">Outputs are defined in the project logic — the formal results framework that links compact activities to the growth outcomes MCC is investing in. Outputs are <strong>not only physical</strong>.</p>
+    <div class="grid-2">
+      <div class="card"><div class="card-icon">🔨</div><div class="card-title">FIDIC construction outputs</div><div class="card-body">Infrastructure and assets built to specification — roads, power systems, irrigation networks, water facilities. Verified through engineering certification and taking-over.</div></div>
+      <div class="card"><div class="card-icon">📋</div><div class="card-title">PIR project outputs</div><div class="card-body">Policy reforms enacted, institutions strengthened, regulations updated, land administration improved, agricultural systems reformed. Verified through deliverable acceptance and milestone achievement.</div></div>
+      <div class="card"><div class="card-icon">💰</div><div class="card-title">Disbursements</div><div class="card-body">Compact funds drawn down and properly accounted for within the five-year window. Undisbursed funds are returned to MCC.</div></div>
+      <div class="card"><div class="card-icon">📈</div><div class="card-title">Benefit realization</div><div class="card-body">The compact's theory of change playing out — economic activity unlocked, beneficiaries reached, growth enabled. Measured through M&amp;E against the project logic.</div></div>
+    </div>
+    <p class="lead">Compliance — environmental, social, procurement, and fiduciary — is a fifth obligation that cuts across all output types and all phases. A compact that delivers its outputs but fails on compliance is not a successful compact.</p>
+    <div class="nav"><button onclick="go(3)">← Back</button><span class="nav-center">Screen 4 of 7</span><button class="btn-primary" onclick="go(5)">Continue →</button></div>
+  </div>
+
+  <!-- Screen 5 -->
+  <div class="screen" id="s5">
+    <div class="eyebrow">Where things go wrong</div>
+    <h2>The phases where compacts most commonly slip</h2>
+    <p class="lead">Every compact experiences pressure. But there are predictable points in the lifecycle where delivery risk concentrates. Knowing where they are — and what drives them — is the first step to navigating them well.</p>
+    <ul class="risk-list">
+      <li><div class="bullet-dot warn-dot" style="width:20px;height:20px;border-radius:50%;background:#FCEBEB;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;font-size:10px;color:#A32D2D;">!</div><span><strong style="color:#333">Late start-up.</strong> Slow staffing, delayed establishment of systems, and deferred procurement planning in year one create a deficit that almost never gets recovered. The first six months set the trajectory for the entire compact.</span></li>
+      <li><div class="bullet-dot warn-dot" style="width:20px;height:20px;border-radius:50%;background:#FCEBEB;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;font-size:10px;color:#A32D2D;">!</div><span><strong style="color:#333">Procurement bottlenecks.</strong> Understaffed procurement teams, slow technical input from project staff, and MCC no-objection delays stack up. A procurement package that should take six months can take eighteen. That time comes directly off implementation.</span></li>
+      <li><div class="bullet-dot warn-dot" style="width:20px;height:20px;border-radius:50%;background:#FCEBEB;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;font-size:10px;color:#A32D2D;">!</div><span><strong style="color:#333">Contract administration gaps.</strong> Once contractors are on site, poor contract management leads to unresolved variations, disputed claims, and contractor disputes that consume management bandwidth and drive cost and time overruns.</span></li>
+      <li><div class="bullet-dot warn-dot" style="width:20px;height:20px;border-radius:50%;background:#FCEBEB;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;font-size:10px;color:#A32D2D;">!</div><span><strong style="color:#333">Closeout compression.</strong> Everything that was deferred — documentation, audits, final payments, asset transfers — arrives at once in the final year. MCAs that plan for closeout from year one survive it. Those that don't are overwhelmed by it.</span></li>
+    </ul>
+    <div class="nav"><button onclick="go(4)">← Back</button><span class="nav-center">Screen 5 of 7</span><button class="btn-primary" onclick="go(6)">Continue →</button></div>
+  </div>
+
+  <!-- Screen 6 -->
+  <div class="screen" id="s6">
+    <div class="eyebrow">Your place in the lifecycle</div>
+    <h2>Every role has a different profile across the five years</h2>
+    <p class="lead">The lifecycle does not affect all roles equally at all times — and the demands vary further depending on whether your compact includes FIDIC construction projects, PIR projects, or both. Understanding your role's profile across the full range of compact activity helps you anticipate — not just react.</p>
+    <div class="highlight-box"><div class="box-label">A useful question to ask yourself</div><p>At any point in the compact, ask: what phase are we in, what does this phase demand across both our construction and PIR workstreams, and is my current work aligned with those demands? If the answer is no, that's worth a conversation with your supervisor.</p></div>
+    <ul class="bullet-list">
+      <li><div class="bullet-dot">✓</div><span>Leadership and CEO — accountable across all phases and all project types; must ensure both FIDIC contract administration and PIR deliverable management receive equal governance attention</span></li>
+      <li><div class="bullet-dot">✓</div><span>Procurement — front-loaded in years one and two for both construction bidding and PIR service contracts; remains active throughout as modifications, extensions, and re-procurements arise across both workstreams</span></li>
+      <li><div class="bullet-dot">✓</div><span>Projects / Infrastructure — manages FIDIC construction contracts during implementation and oversees PIR consultant deliverables; both workstreams demand rigorous contract administration, though the tools and verification methods differ</span></li>
+      <li><div class="bullet-dot">✓</div><span>Finance and M&amp;E — steady obligation from EIF to closeout regardless of project type; payment processes, reporting cycles, and results data collection run in parallel across construction and PIR activities</span></li>
+      <li><div class="bullet-dot">✓</div><span>Environmental &amp; Social Performance — primarily triggered by FIDIC construction projects, but PIR projects involving land, agriculture, or community-facing reforms also carry ESP obligations that must be identified early and managed throughout</span></li>
+    </ul>
+    <div class="nav"><button onclick="go(5)">← Back</button><span class="nav-center">Screen 6 of 7</span><button class="btn-primary" onclick="go(7)">Continue →</button></div>
+  </div>
+
+  <!-- Screen 7 -->
+  <div class="screen" id="s7">
+    <div class="eyebrow">Unit 2 summary</div>
+    <h2>What you've covered in this unit</h2>
+    <ul class="bullet-list">
+      <li><div class="bullet-dot">✓</div><span>The compact runs for a fixed five years from Entry into Force — the clock cannot be stopped or extended</span></li>
+      <li><div class="bullet-dot">✓</div><span>There are five phases: start-up, procurement, implementation, completion, and closeout — each with distinct demands on MCA staff across both FIDIC construction and PIR workstreams</span></li>
+      <li><div class="bullet-dot">✓</div><span>Outputs are defined in the project logic and are not only physical — FIDIC construction projects produce infrastructure assets, while PIR projects produce policy reforms, institutional changes, and regulatory improvements</span></li>
+      <li><div class="bullet-dot">✓</div><span>Delivery requires outputs, disbursements, compliance, and benefit realization — all must be achieved across every project type in the compact</span></li>
+      <li><div class="bullet-dot">✓</div><span>Risk concentrates at predictable points — late start-up, procurement bottlenecks, contract administration gaps in both construction and PIR, and closeout compression</span></li>
+      <li><div class="bullet-dot">✓</div><span>Every role has a lifecycle profile that spans both workstreams — knowing yours helps you stay ahead of the curve, not behind it</span></li>
+    </ul>
+    <div class="highlight-box"><div class="box-label">Coming next: Unit 3</div><p>The delivery chain — how outputs move through the MCA, what a handoff looks like, and why every link in the chain matters to the speed and quality of compact delivery.</p></div>
+    <div class="nav"><button onclick="go(6)">← Back</button><span class="nav-center">Screen 7 of 7</span><a href="module1_unit3.html"><button class="btn-primary">Unit 3 →</button></a></div>
+  </div>
+</div>
+
+<script>
+const total = 7;
+let cur = 1;
+
+const phases = [
+  { title:"Phase 1: Start-up", body:"The MCA is newly established or newly staffed. Key priorities are building systems, hiring staff, establishing governance, and initiating procurement planning.", bullets:["Procurement plans developed and submitted to MCC","Financial management systems stood up","Key service and advisory contracts awarded","Environmental and social baseline studies initiated"], risk:"Delays here create a deficit that follows the compact for years." },
+  { title:"Phase 2: Procurement", body:"The MCA runs competitive procurement processes to award contracts across two distinct types of activity — each with different timelines, documents, and oversight requirements.", bullets:["FIDIC construction contracts: bidding documents, site supervision, Engineer appointments — governed by FIDIC Red or Yellow Book conditions","PIR service contracts: consultancy, technical assistance, institutional reform, land, agriculture — governed by MCC's standard service contract forms","MCC no-objection approvals required at key stages for both contract types","Evaluation committees formed, bids assessed, contracts negotiated and awarded"], risk:"Slow technical input or approval delays here directly compress implementation time — for both construction and PIR workstreams." },
+  { title:"Phase 3: Implementation", body:"Both FIDIC construction contracts and PIR service contracts are active. Demands on MCA staff differ significantly between the two workstreams.", bullets:["FIDIC contracts: on-site construction supervision, progress payment certification, variation management, ES monitoring","PIR contracts: deliverable review and acceptance, consultant performance monitoring, policy and institutional milestones tracked","Finance processes progress payments and disbursements across both workstreams","M&E collects results data against the project logic for all outputs — physical and non-physical"], risk:"Poor contract administration — whether on a construction site or in a PIR technical review — leads to delays, disputes, and unmet compact obligations." },
+  { title:"Phase 4: Completion", body:"Works near completion. Taking-over certificates issued. Defects liability periods begin. Final disbursements processed.", bullets:["Substantial completion certified by the Engineer","Defects identified and remediation tracked","Final payment certificates prepared","Asset transfer planning initiated with government"], risk:"Incomplete documentation or unresolved defects can block final disbursements." },
+  { title:"Phase 5: Closeout", body:"The compact reaches its end date. All obligations must be fulfilled, funds disbursed, assets transferred, audits completed, and final reports submitted.", bullets:["Final audit and financial reconciliation","Asset transfer to government completed","M&E final evaluation submitted to MCC","Staff contracts conclude; MCA winds down"], risk:"MCAs that have not planned for closeout from year one are overwhelmed at this stage." }
+];
+
+function setPhase(n) {
+  document.querySelectorAll('.phase-tab').forEach((t,i) => t.classList.toggle('active', i===n));
+  const p = phases[n];
+  document.getElementById('phase-detail').innerHTML =
+    '<div class="phase-detail-title">' + p.title + '</div>' +
+    '<div class="phase-detail-body">' + p.body + '</div>' +
+    '<ul>' + p.bullets.map(b => '<li>' + b + '</li>').join('') + '</ul>' +
+    '<div class="phase-risk"><strong>Risk:</strong> ' + p.risk + '</div>';
+}
+
+function buildProgress() {
+  const bar = document.getElementById('progress');
+  bar.innerHTML = '';
+  for (let i = 1; i <= total; i++) {
+    const seg = document.createElement('div');
+    seg.className = 'seg' + (i < cur ? ' done' : i === cur ? ' active' : '');
+    bar.appendChild(seg);
+  }
+}
+
+function go(n) {
+  if (n < 1 || n > total) return;
+  document.getElementById('s' + cur).classList.remove('active');
+  cur = n;
+  document.getElementById('s' + cur).classList.add('active');
+  buildProgress();
+  window.scrollTo(0,0);
+}
+
+setPhase(0);
+buildProgress();
+</script>
+<script>
+  function notifyHeight() {
+    var h = document.documentElement.scrollHeight;
+    window.parent.postMessage({ iframeHeight: h }, "*");
+  }
+  window.addEventListener("load", notifyHeight);
+  var observer = new MutationObserver(function() { setTimeout(notifyHeight, 50); });
+  observer.observe(document.body, { childList: true, subtree: true, attributes: true });
+</script>
+</body>
+</html>

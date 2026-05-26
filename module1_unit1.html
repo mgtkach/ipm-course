@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 1 · Unit 1 — What MCC is and why it works through MCAs</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Georgia, serif; background: #fff; color: #333; padding: 24px 20px; }
+  .wrap { max-width: 680px; margin: 0 auto; }
+  .progress { display: flex; gap: 6px; margin-bottom: 28px; padding-top: 8px; }
+  .seg { flex: 1; height: 3px; border-radius: 2px; background: #e5e3db; transition: background .3s; }
+  .seg.done { background: #1D9E75; }
+  .seg.active { background: #7F77DD; }
+  .screen { display: none; animation: fadeIn .3s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+  .eyebrow { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #aaa; margin-bottom: 10px; }
+  h2 { font-size: 22px; font-weight: 400; line-height: 1.35; margin-bottom: 16px; }
+  h2 em { color: #534AB7; }
+  .lead { font-size: 15px; line-height: 1.75; color: #666; margin-bottom: 16px; }
+  .highlight-box { border: 0.5px solid #9FE1CB; border-radius: 10px; background: #E1F5EE; padding: 14px 16px; margin: 18px 0; }
+  .highlight-box .box-label { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #0F6E56; margin-bottom: 6px; }
+  .highlight-box p { font-size: 13px; line-height: 1.65; color: #085041; }
+  .welcome-card { border: 0.5px solid #AFA9EC; border-radius: 10px; background: #EEEDFE; padding: 16px 18px; margin: 18px 0; }
+  .welcome-card p { font-size: 13px; line-height: 1.7; color: #3C3489; }
+  .tag { font-size: 11px; padding: 3px 10px; border-radius: 20px; display: inline-block; margin-right: 8px; margin-bottom: 16px; }
+  .tag-purple { border: 0.5px solid #AFA9EC; background: #EEEDFE; color: #3C3489; }
+  .tag-teal { border: 0.5px solid #9FE1CB; background: #E1F5EE; color: #085041; }
+  .trio { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin: 20px 0; }
+  .trio-item { border: 0.5px solid #e5e3db; border-radius: 10px; padding: 14px; text-align: center; }
+  .trio-num { font-size: 24px; font-weight: 400; color: #7F77DD; display: block; margin-bottom: 6px; }
+  .trio-label { font-size: 12px; color: #666; line-height: 1.4; }
+  .bullet-list { list-style: none; margin: 14px 0; }
+  .bullet-list li { display: flex; gap: 12px; padding: 9px 0; border-bottom: 0.5px solid #e5e3db; font-size: 13px; line-height: 1.6; color: #666; }
+  .bullet-list li:last-child { border-bottom: none; }
+  .bullet-dot { width: 20px; height: 20px; border-radius: 50%; background: #EEEDFE; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; font-size: 10px; color: #534AB7; }
+  .diagram { margin: 24px 0; }
+  .diagram-row { display: flex; }
+  .diagram-box { flex: 1; border: 0.5px solid #e5e3db; padding: 12px 10px; font-size: 12px; text-align: center; line-height: 1.4; color: #666; }
+  .diagram-box.accent { background: #EEEDFE; border-color: #AFA9EC; }
+  .diagram-box .box-title { font-size: 11px; font-weight: 600; color: #3C3489; display: block; margin-bottom: 4px; }
+  .diagram-box.plain .box-title { color: #333; }
+  .diagram-box:first-child { border-radius: 8px 0 0 8px; }
+  .diagram-box:last-child { border-radius: 0 8px 8px 0; }
+  .diagram-box.solo { border-radius: 8px; }
+  .diagram-box + .diagram-box { border-left: none; }
+  .diagram-arrows { display: flex; justify-content: space-around; padding: 4px 0; font-size: 14px; color: #bbb; }
+  .pull-quote { border-left: 3px solid #7F77DD; padding: 14px 18px; margin: 20px 0; background: #EEEDFE; }
+  .pull-quote p { font-size: 14px; line-height: 1.7; color: #3C3489; font-style: italic; }
+  .pull-quote cite { font-size: 11px; color: #534AB7; font-style: normal; display: block; margin-top: 6px; }
+  .nav { display: flex; justify-content: space-between; align-items: center; margin-top: 28px; padding-top: 16px; border-top: 0.5px solid #e5e3db; }
+  .nav-center { font-size: 12px; color: #999; }
+  button { font-size: 13px; padding: 8px 18px; border-radius: 8px; border: 0.5px solid #ccc; background: transparent; color: #333; cursor: pointer; font-family: Georgia, serif; }
+  .btn-primary { background: #534AB7; border-color: #534AB7; color: #fff; }
+  .btn-primary:hover { background: #3C3489; }
+  .spacer { display: inline-block; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="progress" id="progress"></div>
+
+  <!-- Screen 1 -->
+  <div class="screen active" id="s1">
+    <div class="eyebrow">Module 1 · Unit 1 of 3</div>
+    <h2>What MCC is and <em>why it works through MCAs</em></h2>
+    <p class="lead">Compact delivery is complex work. It draws on procurement, finance, engineering, environment, social inclusion, legal compliance, and stakeholder management — often simultaneously, often under pressure. No one arrives already knowing how all the pieces fit together.</p>
+    <p class="lead">This unit is about the big picture: <strong>what MCC is, why the MCA was created, and what the compact actually commits your organization to.</strong> It's the foundation everything else in this course builds on.</p>
+    <p class="lead">If some of this is new, that's exactly why it's here. If it reinforces what you already know, it will sharpen how you explain it to others. Either way, it takes about <strong>10 minutes</strong>.</p>
+    <div class="welcome-card"><p>This course is designed for everyone at the MCA — from staff joining in their first week to those who have been here since compact signing. The goal is a shared understanding of how we deliver together, not a test of what you already know.</p></div>
+    <div><span class="tag tag-purple">foundational</span><span class="tag tag-teal">all staff</span></div>
+    <div class="nav"><span></span><span class="nav-center">Screen 1 of 6</span><button class="btn-primary" onclick="go(2)">Begin →</button></div>
+  </div>
+
+  <!-- Screen 2 -->
+  <div class="screen" id="s2">
+    <div class="eyebrow">The institution</div>
+    <h2>MCC is not a traditional aid agency</h2>
+    <p class="lead">The Millennium Challenge Corporation is a United States government agency with a distinct mandate: to <strong>unlock growth</strong> in partner countries by investing in the conditions that make economies work. It operates on a set of principles that distinguish it from most development finance institutions.</p>
+    <div class="trio">
+      <div class="trio-item"><span class="trio-num">5</span><span class="trio-label">Year maximum compact duration — a hard deadline, not a guideline</span></div>
+      <div class="trio-item"><span class="trio-num">$</span><span class="trio-label">Results-based — countries earn compacts through demonstrated policy performance</span></div>
+      <div class="trio-item"><span class="trio-num">1×</span><span class="trio-label">Country ownership — the partner government leads delivery, not MCC</span></div>
+    </div>
+    <p class="lead">That last principle — country ownership — is the reason the MCA exists. MCC does not implement compacts itself. It funds a country-owned entity to do so, because lasting growth requires local leadership, not external management.</p>
+    <div class="nav"><button onclick="go(1)">← Back</button><span class="nav-center">Screen 2 of 6</span><button class="btn-primary" onclick="go(3)">Continue →</button></div>
+  </div>
+
+  <!-- Screen 3 -->
+  <div class="screen" id="s3">
+    <div class="eyebrow">Your organization</div>
+    <h2>The MCA: a purpose-built delivery entity</h2>
+    <p class="lead">The Millennium Challenge Account — your organization — is established by the partner government specifically to implement the compact. It is not a permanent ministry or department. It is a <strong>time-limited, mission-specific entity</strong> that exists for one reason: to deliver the compact on time, within budget, and to standard.</p>
+    <div class="highlight-box"><div class="box-label">Why this matters to you</div><p>The MCA has no other mandate. Unlike a ministry managing multiple programs across many years, the MCA exists solely to deliver this compact in this window. Every staff member — regardless of role — is part of that singular mission. There is no "background work" here. Everything either advances delivery or doesn't.</p></div>
+    <ul class="bullet-list">
+      <li><div class="bullet-dot">✓</div><span><strong>Legally distinct</strong> from the government — established to operate with dedicated governance, its own board, and direct accountability to MCC</span></li>
+      <li><div class="bullet-dot">✓</div><span><strong>Time-limited</strong> — the MCA closes when the compact closes. The five-year clock applies to the institution, not just the projects</span></li>
+      <li><div class="bullet-dot">✓</div><span><strong>Staff are compact staff</strong> — hired to deliver this compact. Your employment and the compact's success are directly linked</span></li>
+    </ul>
+    <div class="nav"><button onclick="go(2)">← Back</button><span class="nav-center">Screen 3 of 6</span><button class="btn-primary" onclick="go(4)">Continue →</button></div>
+  </div>
+
+  <!-- Screen 4 -->
+  <div class="screen" id="s4">
+    <div class="eyebrow">The accountability structure</div>
+    <h2>How MCC and the MCA relate to each other</h2>
+    <p class="lead">Understanding this relationship prevents a great deal of confusion about approvals, oversight, and decision authority. The MCA is not a branch office of MCC. It is a <strong>partner entity</strong> — one that MCC funds and oversees, but does not direct on a day-to-day basis.</p>
+    <div class="diagram">
+      <div class="diagram-row">
+        <div class="diagram-box accent"><span class="box-title">MCC</span>Sets policy, approves key decisions, releases funds, monitors compliance</div>
+        <div class="diagram-box plain"><span class="box-title plain">Partner Government</span>Legal principal, appoints MCA board, provides enabling environment</div>
+      </div>
+      <div class="diagram-arrows"><span>↓</span><span>↓</span></div>
+      <div class="diagram-row"><div class="diagram-box accent solo" style="border-radius:8px"><span class="box-title">MCA — your organization</span>Implements the compact. Owns procurement, contracts, project delivery, finance, M&amp;E, ES compliance</div></div>
+      <div class="diagram-arrows"><span>↓</span></div>
+      <div class="diagram-row">
+        <div class="diagram-box plain"><span class="box-title plain">Contractors &amp; Consultants</span>Execute works and services under MCA-administered contracts</div>
+        <div class="diagram-box plain"><span class="box-title plain">Beneficiaries</span>Communities and enterprises the compact is designed to benefit</div>
+      </div>
+    </div>
+    <p class="lead">MCC's oversight is real — it controls disbursements and must approve major decisions. But the MCA is responsible for <strong>making delivery happen</strong>. Waiting for MCC to solve problems is not a strategy.</p>
+    <div class="nav"><button onclick="go(3)">← Back</button><span class="nav-center">Screen 4 of 6</span><button class="btn-primary" onclick="go(5)">Continue →</button></div>
+  </div>
+
+  <!-- Screen 5 -->
+  <div class="screen" id="s5">
+    <div class="eyebrow">The compact itself</div>
+    <h2>The compact is a contract — with real obligations</h2>
+    <p class="lead">A compact is not a grant or a pledge of assistance. It is a <strong>legally binding agreement</strong> between MCC and the partner government. It specifies what will be built or reformed, what outcomes are expected, what conditions must be met, and what happens if they are not.</p>
+    <div class="pull-quote">
+      <p>"The compact creates binding obligations on both sides. MCC commits funding. The partner government — through the MCA — commits to deliver results. Non-performance has consequences: disbursements can be suspended, and the compact can be terminated."</p>
+      <cite>— Core compact structure, applicable to all MCC programs</cite>
+    </div>
+    <ul class="bullet-list">
+      <li><div class="bullet-dot">✓</div><span><strong>Every project, every contract, every disbursement</strong> flows from obligations set out in the compact and its implementing documents</span></li>
+      <li><div class="bullet-dot">✓</div><span><strong>Delays and non-compliance</strong> are not just operational problems — they are potential breaches of a legal agreement</span></li>
+      <li><div class="bullet-dot">✓</div><span><strong>Your work</strong> — whatever your role — contributes directly to meeting or fulfilling those obligations</span></li>
+    </ul>
+    <div class="nav"><button onclick="go(4)">← Back</button><span class="nav-center">Screen 5 of 6</span><button class="btn-primary" onclick="go(6)">Continue →</button></div>
+  </div>
+
+  <!-- Screen 6 -->
+  <div class="screen" id="s6">
+    <div class="eyebrow">Unit 1 summary</div>
+    <h2>What you've covered in this unit</h2>
+    <ul class="bullet-list">
+      <li><div class="bullet-dot">✓</div><span>MCC is a results-based US government agency whose mandate is to <strong>unlock growth</strong> in partner countries by investing in the conditions that make economies work</span></li>
+      <li><div class="bullet-dot">✓</div><span>The MCA is a time-limited, purpose-built entity created by the partner government to deliver the compact — and nothing else</span></li>
+      <li><div class="bullet-dot">✓</div><span>MCC oversees and funds; the MCA delivers. The MCA is a partner, not a branch office</span></li>
+      <li><div class="bullet-dot">✓</div><span>The compact is a legal contract. Every staff member's work either advances or fulfills the MCA's obligations under it</span></li>
+    </ul>
+    <div class="highlight-box"><div class="box-label">Coming next: Unit 2</div><p>The compact lifecycle — the five-year clock, what happens in each phase, and what "delivery" actually means in practice across both FIDIC construction and PIR project types.</p></div>
+    <div class="nav"><button onclick="go(5)">← Back</button><span class="nav-center">Screen 6 of 6</span><a href="module1_unit2.html"><button class="btn-primary">Unit 2 →</button></a></div>
+  </div>
+</div>
+
+<script>
+  const total = 6;
+  let cur = 1;
+
+  function buildProgress() {
+    const bar = document.getElementById('progress');
+    bar.innerHTML = '';
+    for (let i = 1; i <= total; i++) {
+      const seg = document.createElement('div');
+      seg.className = 'seg' + (i < cur ? ' done' : i === cur ? ' active' : '');
+      bar.appendChild(seg);
+    }
+  }
+
+  function go(n) {
+    if (n < 1 || n > total) return;
+    document.getElementById('s' + cur).classList.remove('active');
+    cur = n;
+    document.getElementById('s' + cur).classList.add('active');
+    buildProgress();
+    window.scrollTo(0, 0);
+  }
+
+  buildProgress();
+</script>
+<script>
+  function notifyHeight() {
+    var h = document.documentElement.scrollHeight;
+    window.parent.postMessage({ iframeHeight: h }, "*");
+  }
+  window.addEventListener("load", notifyHeight);
+  var observer = new MutationObserver(function() { setTimeout(notifyHeight, 50); });
+  observer.observe(document.body, { childList: true, subtree: true, attributes: true });
+</script>
+</body>
+</html>
